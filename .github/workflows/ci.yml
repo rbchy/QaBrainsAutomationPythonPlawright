@@ -87,3 +87,21 @@ jobs:
           name: behave-reports-${{ matrix.browser }}
           path: reports/
           if-no-files-found: ignore
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-bdd-${{ strategy.job-index }}
+          path: |
+            reports/behave.json
+          if-no-files-found: ignore
+
+  # Counts the tests above from their JUnit reports and publishes portfolio-stats.json, which keeps the
+  # portfolio (rbchy.github.io/rbchy, the resume, github.com/rbchy) up to date. Never turns CI red.
+  portfolio-stats:
+    needs: [bdd]
+    permissions:
+      contents: write
+    uses: rbchy/rbchy/.github/workflows/portfolio-stats.yml@main
+    with:
+      files: "**/*.json"
